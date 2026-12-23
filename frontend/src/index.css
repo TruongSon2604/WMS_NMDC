@@ -1,0 +1,104 @@
+@import 'tailwindcss';
+@import 'ag-grid-community/styles/ag-grid.css';
+@import 'ag-grid-community/styles/ag-theme-quartz.css';
+
+:root {
+  color-scheme: light;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* ─── AG Grid customization ─────────────────────────────────────── */
+.ag-theme-quartz {
+  --ag-font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --ag-font-size: 13px;
+  --ag-header-background-color: #f8fafc;
+  --ag-header-foreground-color: #64748b;
+  --ag-header-column-separator-color: #e2e8f0;
+  --ag-background-color: #ffffff;
+  --ag-odd-row-background-color: #fafbfc;
+  --ag-row-hover-color: #f0f9ff;
+  --ag-selected-row-background-color: #eff6ff;
+  --ag-border-color: #e2e8f0;
+  --ag-row-border-color: #f1f5f9;
+  --ag-cell-horizontal-padding: 16px;
+  --ag-header-height: 44px;
+  --ag-row-height: 44px;
+  --ag-borders: solid 1px;
+  --ag-border-radius: 12px;
+  --ag-checkbox-checked-color: #3b82f6;
+}
+
+.ag-theme-quartz .ag-header-cell-label {
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ag-theme-quartz .ag-paging-panel {
+  border-top: 1px solid #f1f5f9;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ─── Dark mode AG Grid ─────────────────────────────────────────── */
+.dark .ag-theme-quartz {
+  --ag-header-background-color: #1e293b;
+  --ag-header-foreground-color: #94a3b8;
+  --ag-background-color: #0f172a;
+  --ag-odd-row-background-color: #0f172a;
+  --ag-row-hover-color: #1e293b;
+  --ag-selected-row-background-color: #1e3a5f;
+  --ag-border-color: #334155;
+  --ag-row-border-color: #1e293b;
+  --ag-foreground-color: #e2e8f0;
+  --ag-secondary-foreground-color: #94a3b8;
+  --ag-input-border-color: #334155;
+  --ag-input-background-color: #1e293b;
+}
