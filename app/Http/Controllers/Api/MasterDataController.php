@@ -607,7 +607,8 @@ class MasterDataController extends Controller
      */
     protected function parseExcelRows(string $path): array
     {
-        $reader = ReaderEntityFactory::createReaderFromFile($path);
+        // $reader = ReaderEntityFactory::createReaderFromFile($path);
+        $reader = ReaderEntityFactory::createXLSXReader();
         $reader->open($path);
 
         $rows = [];

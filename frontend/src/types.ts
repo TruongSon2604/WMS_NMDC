@@ -121,10 +121,12 @@ export type BorrowRequestItem = {
   id: number
   borrow_request_id: number
   material_id: number
+  location_id?: number | null
   requested_quantity: number
   approved_quantity?: number | null
   note?: string | null
   material?: Material
+  location?: WarehouseLocation | null
 }
 
 export type BorrowRequest = {

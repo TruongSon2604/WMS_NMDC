@@ -24,7 +24,7 @@ class BorrowWorkflowService
     /**
      * Create a new borrow request and reserve necessary inventory.
      *
-     * @param  array<int, array{material_id: int, requested_quantity: float, note?: string|null}>  $items
+     * @param  array<int, array{material_id: int, location_id?: int|null, requested_quantity: float, note?: string|null}>  $items
      */
     public function createRequest(
         int $requesterId,
@@ -60,9 +60,14 @@ class BorrowWorkflowService
             ]);
 
             foreach ($items as $item) {
+                $locationId = isset($item['location_id']) && $item['location_id'] !== ''
+                    ? (int) $item['location_id']
+                    : null;
+
                 BorrowRequestItem::create([
                     'borrow_request_id' => $borrowRequest->id,
                     'material_id' => $item['material_id'],
+                    'location_id' => $locationId,
                     'requested_quantity' => $item['requested_quantity'],
                     'approved_quantity' => null,
                     'note' => $item['note'] ?? null,
@@ -70,9 +75,10 @@ class BorrowWorkflowService
 
                 // Reserve inventory to guarantee stock availability
                 $this->inventoryService->reserveStock(
-                    materialId: $item['material_id'],
+                    materialId: (int) $item['material_id'],
                     warehouseId: $warehouseId,
-                    quantity: (float) $item['requested_quantity']
+                    quantity: (float) $item['requested_quantity'],
+                    locationId: $locationId
                 );
             }
 
@@ -84,7 +90,7 @@ class BorrowWorkflowService
                 newData: $borrowRequest->toArray()
             );
 
-            return $borrowRequest->load('items.material');
+            return $borrowRequest->load(['items.material.unit', 'items.location']);
         });
     }
 
@@ -115,7 +121,8 @@ class BorrowWorkflowService
                     $this->inventoryService->releaseReservedStock(
                         materialId: $item->material_id,
                         warehouseId: $request->warehouse_id,
-                        quantity: $diff
+                        quantity: $diff,
+                        locationId: $item->location_id ? (int) $item->location_id : null
                     );
                 }
 
@@ -146,7 +153,7 @@ class BorrowWorkflowService
                 newData: $request->toArray()
             );
 
-            return $request->load('items.material');
+            return $request->load(['items.material.unit', 'items.location']);
         });
     }
 
@@ -170,7 +177,8 @@ class BorrowWorkflowService
                 $this->inventoryService->releaseReservedStock(
                     materialId: $item->material_id,
                     warehouseId: $request->warehouse_id,
-                    quantity: (float) $item->requested_quantity
+                    quantity: (float) $item->requested_quantity,
+                    locationId: $item->location_id ? (int) $item->location_id : null
                 );
             }
 
@@ -221,7 +229,8 @@ class BorrowWorkflowService
                 $this->inventoryService->releaseReservedStock(
                     materialId: $item->material_id,
                     warehouseId: $request->warehouse_id,
-                    quantity: (float) $item->requested_quantity
+                    quantity: (float) $item->requested_quantity,
+                    locationId: $item->location_id ? (int) $item->location_id : null
                 );
             }
 
@@ -240,7 +249,7 @@ class BorrowWorkflowService
                 newData: $request->toArray()
             );
 
-            return $request->load('items.material');
+            return $request->load(['items.material.unit', 'items.location']);
         });
     }
 

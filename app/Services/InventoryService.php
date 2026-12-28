@@ -6,6 +6,7 @@ use App\Models\InventoryBalance;
 use App\Models\Material;
 use App\Models\MaterialAsset;
 use App\Models\MaterialMovement;
+use App\Models\WarehouseLocation;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use RuntimeException;
@@ -74,15 +75,16 @@ class InventoryService
     /**
      * Reserve inventory when a borrow request is created or approved.
      */
-    public function reserveStock(int $materialId, int $warehouseId, float $quantity): void
+    public function reserveStock(int $materialId, int $warehouseId, float $quantity, ?int $locationId = null): void
     {
         if ($quantity <= 0) {
             return;
         }
 
-        DB::transaction(function () use ($materialId, $warehouseId, $quantity) {
+        DB::transaction(function () use ($materialId, $warehouseId, $quantity, $locationId) {
             $balances = InventoryBalance::where('material_id', $materialId)
                 ->where('warehouse_id', $warehouseId)
+                ->when($locationId !== null, fn ($q) => $q->where('location_id', $locationId))
                 ->lockForUpdate()
                 ->get();
 
@@ -93,7 +95,13 @@ class InventoryService
             if ($totalAvailable < $quantity) {
                 $material = Material::find($materialId);
                 $name = $material ? $material->name : "ID #{$materialId}";
-                throw new RuntimeException("Không đủ tồn kho khả dụng cho vật tư '{$name}'. Cần: {$quantity}, Khả dụng: {$totalAvailable}.");
+                $locationSuffix = '';
+                if ($locationId !== null) {
+                    $location = WarehouseLocation::find($locationId);
+                    $locationLabel = $location ? ($location->code.($location->name ? " - {$location->name}" : '')) : "ID #{$locationId}";
+                    $locationSuffix = " tại vị trí '{$locationLabel}'";
+                }
+                throw new RuntimeException("Không đủ tồn kho khả dụng cho vật tư '{$name}'{$locationSuffix}. Cần: {$quantity}, Khả dụng: {$totalAvailable}.");
             }
 
             $remainingToReserve = $quantity;
@@ -119,15 +127,16 @@ class InventoryService
     /**
      * Release reserved inventory (e.g. When a request is rejected or canceled).
      */
-    public function releaseReservedStock(int $materialId, int $warehouseId, float $quantity): void
+    public function releaseReservedStock(int $materialId, int $warehouseId, float $quantity, ?int $locationId = null): void
     {
         if ($quantity <= 0) {
             return;
         }
 
-        DB::transaction(function () use ($materialId, $warehouseId, $quantity) {
+        DB::transaction(function () use ($materialId, $warehouseId, $quantity, $locationId) {
             $balances = InventoryBalance::where('material_id', $materialId)
                 ->where('warehouse_id', $warehouseId)
+                ->when($locationId !== null, fn ($q) => $q->where('location_id', $locationId))
                 ->where('reserved_quantity', '>', 0)
                 ->lockForUpdate()
                 ->get();
@@ -170,38 +179,14 @@ class InventoryService
             $borrowIssueId,
             $note
         ) {
-            $balance = InventoryBalance::where('material_id', $materialId)
-                ->where('warehouse_id', $warehouseId)
-                ->when($locationId, fn ($q) => $q->where('location_id', $locationId))
-                ->lockForUpdate()
-                ->first();
             $balances = InventoryBalance::where('material_id', $materialId)
-    ->where('warehouse_id', $warehouseId)
-    ->when($locationId, fn ($q) => $q->where('location_id', $locationId))
-    ->lockForUpdate()
-    ->get();
+                ->where('warehouse_id', $warehouseId)
+                ->when($locationId !== null, fn ($q) => $q->where('location_id', $locationId))
+                ->orderByDesc('quantity')
+                ->lockForUpdate()
+                ->get();
 
-\Log::info('Kiểm tra tồn kho xuất hàng', [
-    'material_id' => $materialId,
-    'warehouse_id' => $warehouseId,
-    'location_id' => $locationId,
-    'requested_quantity' => $quantity,
-
-    // Tổng số dòng
-    'total_rows' => $balances->count(),
-
-    // Tổng số lượng tồn
-    'total_quantity' => $balances->sum('quantity'),
-
-    // Chi tiết từng dòng
-    'records' => $balances->map(fn ($item) => [
-        'id' => $item->id,
-        'location_id' => $item->location_id,
-        'quantity' => $item->quantity,
-    ])->toArray(),
-]);
-
-$balance = $balances->first();
+            $balance = $balances->first();
             
 
             if (! $balance || $balance->quantity < $quantity) {

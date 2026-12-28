@@ -25,10 +25,10 @@ export function Modal({ open, title, onClose, children, size = 'lg' }: ModalProp
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className={`w-full ${sizeMap[size]} rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900`}
+        className={`flex max-h-[90vh] w-full flex-col ${sizeMap[size]} rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
           <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
           <button
             type="button"
@@ -40,7 +40,7 @@ export function Modal({ open, title, onClose, children, size = 'lg' }: ModalProp
         </div>
 
         {/* Body */}
-        <div className="px-6 py-5">{children}</div>
+        <div className="overflow-y-auto px-6 py-5">{children}</div>
       </div>
     </div>
   )

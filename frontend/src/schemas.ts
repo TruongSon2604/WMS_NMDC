@@ -36,14 +36,21 @@ export type MaterialFormValues = z.infer<typeof materialSchema>
 
 // ─── Borrow Workflow ────────────────────────────────────────────────────────
 
+export const borrowRequestItemSchema = z.object({
+  material_id: z.coerce.number().min(1, 'Vui lòng chọn vật tư'),
+  location_id: z.union([z.coerce.number(), z.literal(''), z.null()]).optional(),
+  requested_quantity: z.coerce.number().gt(0, 'Số lượng mượn phải lớn hơn 0'),
+  note: z.string().optional(),
+})
+
+export type BorrowRequestItemFormValues = z.infer<typeof borrowRequestItemSchema>
+
 export const borrowRequestSchema = z.object({
   warehouse_id: z.coerce.number().min(1, 'Vui lòng chọn kho'),
-  department_id: z.coerce.number().optional(),
+  department_id: z.union([z.coerce.number(), z.literal(''), z.null()]).optional(),
   purpose: z.string().min(5, 'Mục đích mượn tối thiểu 5 ký tự'),
   expected_return_at: z.string().min(1, 'Vui lòng chọn ngày dự kiến trả'),
-  material_id: z.coerce.number().min(1, 'Vui lòng chọn vật tư'),
-  requested_quantity: z.coerce.number().min(1, 'Số lượng mượn tối thiểu là 1'),
-  note: z.string().optional(),
+  items: z.array(borrowRequestItemSchema).min(1, 'Vui lòng thêm ít nhất 1 vật tư'),
 })
 export type BorrowRequestFormValues = z.infer<typeof borrowRequestSchema>
 

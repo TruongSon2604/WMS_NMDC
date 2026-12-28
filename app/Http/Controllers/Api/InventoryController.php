@@ -25,6 +25,11 @@ class InventoryController extends Controller
             ->when($request->query('warehouse_id'), fn ($q, $v) => $q->where('warehouse_id', $v))
             ->when($request->query('material_id'), fn ($q, $v) => $q->where('material_id', $v))
             ->when($request->query('location_id'), fn ($q, $v) => $q->where('location_id', $v))
+            ->where(function ($q) {
+            $q->where('quantity', '>', 0)
+              ->orWhere('reserved_quantity', '>', 0)
+              ->orWhere('borrowed_quantity', '>', 0);
+        })
             ->paginate((int) $request->query('per_page', 20));
 
         $balances->getCollection()->transform(function (InventoryBalance $b) {

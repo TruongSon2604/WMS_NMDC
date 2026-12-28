@@ -28,6 +28,7 @@ class CreateBorrowRequest extends FormRequest
             'expected_return_at' => ['nullable', 'date'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.material_id' => ['required', 'integer', 'exists:materials,id'],
+            'items.*.location_id' => ['nullable', 'integer', 'exists:warehouse_locations,id'],
             'items.*.requested_quantity' => ['required', 'numeric', 'gt:0'],
             'items.*.note' => ['nullable', 'string', 'max:255'],
         ];

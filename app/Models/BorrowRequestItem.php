@@ -13,6 +13,7 @@ class BorrowRequestItem extends Model
     protected $fillable = [
         'borrow_request_id',
         'material_id',
+        'location_id',
         'requested_quantity',
         'approved_quantity',
         'note',
@@ -34,5 +35,10 @@ class BorrowRequestItem extends Model
     public function material(): BelongsTo
     {
         return $this->belongsTo(Material::class);
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(WarehouseLocation::class, 'location_id');
     }
 }

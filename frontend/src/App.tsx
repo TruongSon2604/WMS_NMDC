@@ -64,13 +64,13 @@ function TopHeader({
         </button>
 
         {/* Global Search */}
-        <div className="relative hidden sm:block">
+        {/* <div className="relative hidden sm:block">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             placeholder="Tìm kiếm nhanh hệ thống... (⌘K)"
-            className="w-64 rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white xl:w-80"
+            className="w-32 rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white xl:w-80"
           />
-        </div>
+        </div> */}
       </div>
 
       <div className="flex items-center gap-3">

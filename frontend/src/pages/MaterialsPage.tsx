@@ -11,13 +11,13 @@ import { apiClient } from '../lib/api'
 import { materialSchema, type MaterialFormValues } from '../schemas'
 import type { Material, MaterialCategory, MaterialUnit } from '../types'
 
-const defaultMaterials: Material[] = [
-  // { id: 1, code: 'VT-KHOAN-01', name: 'Máy khoan bê tông Bosch GSB 550', category: { id: 1, name: 'Dụng cụ điện' }, unit: { id: 1, name: 'Bộ' }, min_stock: 2, status: 'ACTIVE', total_physical: 10, total_available: 8 },
-  // { id: 2, code: 'VT-DONGHO-01', name: 'Đồng hồ vạn năng Fluke 101', category: { id: 2, name: 'Thiết bị đo' }, unit: { id: 2, name: 'Cái' }, min_stock: 3, status: 'ACTIVE', total_physical: 5, total_available: 5 },
-  // { id: 3, code: 'VT-DAYDIEN-01', name: 'Dây cáp điện Cadivi 2.5mm', category: { id: 3, name: 'Vật tư điện' }, unit: { id: 3, name: 'Mét' }, min_stock: 200, status: 'LOW_STOCK', total_physical: 150, total_available: 150 },
-  // { id: 4, code: 'VT-GIAYA4-01', name: 'Giấy in Double A A4 70gsm', category: { id: 4, name: 'Văn phòng phẩm' }, unit: { id: 4, name: 'Ram' }, min_stock: 20, status: 'ACTIVE', total_physical: 50, total_available: 45 },
-  // { id: 5, code: 'VT-KHAUTRANG-01', name: 'Khẩu trang 3M N95 9001', category: { id: 5, name: 'Bảo hộ lao động' }, unit: { id: 5, name: 'Hộp' }, min_stock: 10, status: 'ACTIVE', total_physical: 30, total_available: 30 },
-]
+// const defaultMaterials: Material[] = [
+//   { id: 1, code: 'VT-KHOAN-01', name: 'Máy khoan bê tông Bosch GSB 550', category: { id: 1, name: 'Dụng cụ điện' }, unit: { id: 1, name: 'Bộ' }, min_stock: 2, status: 'ACTIVE', total_physical: 10, total_available: 8 },
+//   { id: 2, code: 'VT-DONGHO-01', name: 'Đồng hồ vạn năng Fluke 101', category: { id: 2, name: 'Thiết bị đo' }, unit: { id: 2, name: 'Cái' }, min_stock: 3, status: 'ACTIVE', total_physical: 5, total_available: 5 },
+//   { id: 3, code: 'VT-DAYDIEN-01', name: 'Dây cáp điện Cadivi 2.5mm', category: { id: 3, name: 'Vật tư điện' }, unit: { id: 3, name: 'Mét' }, min_stock: 200, status: 'LOW_STOCK', total_physical: 150, total_available: 150 },
+//   { id: 4, code: 'VT-GIAYA4-01', name: 'Giấy in Double A A4 70gsm', category: { id: 4, name: 'Văn phòng phẩm' }, unit: { id: 4, name: 'Ram' }, min_stock: 20, status: 'ACTIVE', total_physical: 50, total_available: 45 },
+//   { id: 5, code: 'VT-KHAUTRANG-01', name: 'Khẩu trang 3M N95 9001', category: { id: 5, name: 'Bảo hộ lao động' }, unit: { id: 5, name: 'Hộp' }, min_stock: 10, status: 'ACTIVE', total_physical: 30, total_available: 30 },
+// ]
 
 export default function MaterialsPage() {
   const queryClient = useQueryClient()
@@ -32,7 +32,7 @@ export default function MaterialsPage() {
       try {
         return await apiClient.get<any>('/materials?per_page=100')
       } catch {
-        return defaultMaterials
+        return []
       }
     },
   })
@@ -74,7 +74,7 @@ export default function MaterialsPage() {
 
   const rawList = Array.isArray(materialsData)
     ? materialsData
-    : (materialsData as any)?.data ?? defaultMaterials
+    : (materialsData as any)?.data ?? []
 
   const materialsList: Material[] = rawList.map((m: any) => ({
     ...m,

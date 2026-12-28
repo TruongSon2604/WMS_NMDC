@@ -183,4 +183,84 @@ class BorrowWorkflowTest extends TestCase
             'warehouse_id' => $warehouseA->id,
         ]);
     }
+
+    public function test_can_create_multi_item_borrow_request_with_specific_locations(): void
+    {
+        $employee = User::where('username', 'nhanvien')->first();
+        $warehouseA = Warehouse::where('code', 'KHO-A')->first();
+        $drill = Material::where('code', 'VT-KHOAN-01')->first();
+        $multimeter = Material::where('code', 'VT-DONGHO-01')->first();
+
+        $loc1 = $warehouseA->locations()->first();
+        $loc2 = $warehouseA->locations()->create([
+            'code' => 'A-EXTRA-01',
+            'name' => 'Kệ phụ thử nghiệm',
+            'status' => 'ACTIVE',
+        ]);
+
+        // Put specific stock at loc2 for multimeter
+        InventoryBalance::updateOrCreate(
+            [
+                'material_id' => $multimeter->id,
+                'warehouse_id' => $warehouseA->id,
+                'location_id' => $loc2->id,
+            ],
+            [
+                'quantity' => 5,
+                'reserved_quantity' => 0,
+                'borrowed_quantity' => 0,
+                'version' => 0,
+            ]
+        );
+
+        $response = $this->actingAs($employee)
+            ->postJson('/api/v1/borrow-requests', [
+                'warehouse_id' => $warehouseA->id,
+                'purpose' => 'Mượn nhiều vật tư tại nhiều vị trí',
+                'expected_return_at' => now()->addDays(5)->toDateString(),
+                'items' => [
+                    [
+                        'material_id' => $drill->id,
+                        'location_id' => $loc1->id,
+                        'requested_quantity' => 1,
+                        'note' => 'Lấy từ kệ chính',
+                    ],
+                    [
+                        'material_id' => $multimeter->id,
+                        'location_id' => $loc2->id,
+                        'requested_quantity' => 2,
+                        'note' => 'Lấy từ kệ phụ',
+                    ],
+                ],
+            ]);
+
+        $response->assertStatus(201)
+            ->assertJsonCount(2, 'request.items')
+            ->assertJsonPath('request.items.0.location.id', $loc1->id)
+            ->assertJsonPath('request.items.1.location.id', $loc2->id);
+
+        $this->assertEquals(
+            2.0,
+            (float) InventoryBalance::where('material_id', $multimeter->id)
+                ->where('warehouse_id', $warehouseA->id)
+                ->where('location_id', $loc2->id)
+                ->value('reserved_quantity')
+        );
+
+        // Canceling must release reserved stock back to the exact selected locations
+        $requestId = $response->json('request.id');
+        $cancelResponse = $this->actingAs($employee)
+            ->postJson("/api/v1/borrow-requests/{$requestId}/cancel", [
+                'reason' => 'Test release theo vị trí',
+            ]);
+
+        $cancelResponse->assertStatus(200);
+        $this->assertEquals(
+            0.0,
+            (float) InventoryBalance::where('material_id', $multimeter->id)
+                ->where('warehouse_id', $warehouseA->id)
+                ->where('location_id', $loc2->id)
+                ->value('reserved_quantity')
+        );
+    }
 }

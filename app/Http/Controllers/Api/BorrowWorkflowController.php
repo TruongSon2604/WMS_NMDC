@@ -28,7 +28,7 @@ class BorrowWorkflowController extends Controller
     {
         $this->authorize('viewAny', BorrowRequest::class);
 
-        $requests = BorrowRequest::with(['requester', 'department', 'warehouse', 'items.material.unit'])
+        $requests = BorrowRequest::with(['requester', 'department', 'warehouse', 'items.material.unit', 'items.location'])
             ->when($request->query('status'), fn ($q, $v) => $q->where('status', $v))
             ->when($request->query('warehouse_id'), fn ($q, $v) => $q->where('warehouse_id', $v))
             ->when($request->query('requester_id'), fn ($q, $v) => $q->where('requester_id', $v))
@@ -74,6 +74,7 @@ class BorrowWorkflowController extends Controller
             'approvedBy',
             'rejectedBy',
             'items.material.unit',
+            'items.location',
             'issues.items.material',
             'issues.items.asset',
             'issues.issuedBy',
